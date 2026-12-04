@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /*?group=
+
+Sitemap: https://alisveta.by/sitemap.xml
+Host: https://alisveta.by
