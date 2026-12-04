@@ -4758,3 +4758,60 @@ h3 {
     font-size: 9px;
   }
 }
+
+/* ============================================================
+   Мобильная типографика (≤700 px) — последним блоком, чтобы
+   перебить базовые clamp-правила заголовков: они идут ниже ранних
+   мобильных правок, и на телефоне заголовки раздувались до 45–40 px
+   ============================================================ */
+@media (max-width: 700px) {
+  .hero__copy h1,
+  .hero h1 {
+    max-width: 22ch;
+    margin-bottom: 18px;
+    font-size: clamp(1.75rem, 7.2vw, 2.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  h1,
+  .page-hero h1 {
+    font-size: clamp(1.6rem, 6.6vw, 2.2rem);
+    line-height: 1.08;
+  }
+
+  .page-hero h1 {
+    max-width: 24ch;
+  }
+
+  h2,
+  .section__head h2,
+  .detail-block h2,
+  .request-layout__copy h2,
+  .case-row__body h2,
+  .story__text h2,
+  .map-panel__copy h2,
+  .faq-layout__head h2 {
+    font-size: clamp(1.3rem, 5.4vw, 1.7rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .emergency h2 {
+    max-width: 16ch;
+    font-size: clamp(1.6rem, 6.4vw, 2.1rem);
+  }
+
+  .cta-band h2 {
+    font-size: clamp(1.3rem, 5.2vw, 1.6rem);
+  }
+
+  .quote-card__head h2 {
+    font-size: 1.15rem;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+}
