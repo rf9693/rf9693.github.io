@@ -307,55 +307,55 @@ if (deck) {
   prev?.addEventListener("click", () => render(index - 1));
   next?.addEventListener("click", () => render(index + 1));
 
-  // Свайпы на телефоне: горизонтальный жест переключает документ,
-  // вертикальный остаётся прокруткой страницы (touch-action: pan-y)
-  if (sheet) {
+  // Переключение документов жестом — палец, мышь или перо.
+  // Горизонтальный жест листает, вертикальный остаётся прокруткой
+  // (на тач-экране touch-action: pan-y).
+  const stage = deck.querySelector(".protocol__stage") || sheet;
+  if (stage) {
     let startX = 0;
     let startY = 0;
     let axis = null;
+    let dragging = null;
 
-    sheet.addEventListener(
-      "touchstart",
-      (event) => {
-        if (event.touches.length !== 1) {
-          axis = null;
-          return;
-        }
-        startX = event.touches[0].clientX;
-        startY = event.touches[0].clientY;
-        axis = null;
-      },
-      { passive: true },
-    );
-
-    sheet.addEventListener(
-      "touchmove",
-      (event) => {
-        if (axis || event.touches.length !== 1) return;
-        const dx = Math.abs(event.touches[0].clientX - startX);
-        const dy = Math.abs(event.touches[0].clientY - startY);
-        if (dx < 10 && dy < 10) return;
-        axis = dx > dy ? "x" : "y";
-      },
-      { passive: true },
-    );
-
-    sheet.addEventListener(
-      "touchend",
-      (event) => {
-        if (axis !== "x") return;
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-        const target = dx < 0 ? index + 1 : index - 1;
-        if (target >= 0 && target < tabs.length) render(target);
-      },
-      { passive: true },
-    );
-
-    sheet.addEventListener("touchcancel", () => {
+    stage.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button > 0) return;
+      startX = event.clientX;
+      startY = event.clientY;
       axis = null;
+      dragging = event.pointerId;
+    });
+
+    stage.addEventListener("pointermove", (event) => {
+      if (dragging !== event.pointerId || axis) return;
+      const dx = Math.abs(event.clientX - startX);
+      const dy = Math.abs(event.clientY - startY);
+      if (dx < 10 && dy < 10) return;
+      axis = dx > dy ? "x" : "y";
+      if (axis === "x" && event.pointerType === "mouse") {
+        document.body.style.userSelect = "none";
+      }
+    });
+
+    const finish = (event) => {
+      if (dragging !== event.pointerId) return;
+      const alongX = axis === "x";
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      dragging = null;
+      axis = null;
+      document.body.style.userSelect = "";
+      if (!alongX) return;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const target = dx < 0 ? index + 1 : index - 1;
+      if (target >= 0 && target < tabs.length) render(target);
+    };
+
+    stage.addEventListener("pointerup", finish);
+    stage.addEventListener("pointercancel", (event) => {
+      if (dragging !== event.pointerId) return;
+      dragging = null;
+      axis = null;
+      document.body.style.userSelect = "";
     });
   }
 

@@ -4691,6 +4691,7 @@ h3 {
 
   .protocol__stage {
     min-width: 0;
+    touch-action: pan-y;
   }
 
   .pd__table--to,
