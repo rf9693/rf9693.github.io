@@ -274,6 +274,15 @@ if (deck) {
     if (prev) prev.disabled = index === 0;
     if (next) next.disabled = index === tabs.length - 1;
     if (sheet) sheet.scrollTop = 0;
+
+    // На телефоне лист прокручивается вместе со страницей: если новый документ
+    // открыт посреди длинного, возвращаем читателя к его началу
+    if (sheet && window.matchMedia("(max-width: 700px)").matches) {
+      const bar = deck.querySelector(".protocol__bar");
+      if (bar && bar.getBoundingClientRect().top < 0) {
+        bar.scrollIntoView({ block: "start" });
+      }
+    }
   };
 
   tabs.forEach((tab, i) => {
@@ -297,5 +306,58 @@ if (deck) {
 
   prev?.addEventListener("click", () => render(index - 1));
   next?.addEventListener("click", () => render(index + 1));
+
+  // Свайпы на телефоне: горизонтальный жест переключает документ,
+  // вертикальный остаётся прокруткой страницы (touch-action: pan-y)
+  if (sheet) {
+    let startX = 0;
+    let startY = 0;
+    let axis = null;
+
+    sheet.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.touches.length !== 1) {
+          axis = null;
+          return;
+        }
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+        axis = null;
+      },
+      { passive: true },
+    );
+
+    sheet.addEventListener(
+      "touchmove",
+      (event) => {
+        if (axis || event.touches.length !== 1) return;
+        const dx = Math.abs(event.touches[0].clientX - startX);
+        const dy = Math.abs(event.touches[0].clientY - startY);
+        if (dx < 10 && dy < 10) return;
+        axis = dx > dy ? "x" : "y";
+      },
+      { passive: true },
+    );
+
+    sheet.addEventListener(
+      "touchend",
+      (event) => {
+        if (axis !== "x") return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        const target = dx < 0 ? index + 1 : index - 1;
+        if (target >= 0 && target < tabs.length) render(target);
+      },
+      { passive: true },
+    );
+
+    sheet.addEventListener("touchcancel", () => {
+      axis = null;
+    });
+  }
+
   render(0);
 }

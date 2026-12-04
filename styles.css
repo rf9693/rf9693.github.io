@@ -4612,11 +4612,81 @@ h3 {
 }
 
 @media (max-width: 700px) {
+  /* На телефоне лист — не «страница в рамке» с внутренней прокруткой,
+     а обычный документ во всю ширину: читаемый кегль, без вложенного
+     скролла, переключение документов свайпом */
+  .protocol {
+    margin-top: 22px;
+    gap: 16px;
+  }
+
   .protocol__sheet {
     height: auto;
-    width: min(100%, calc((100svh - 210px) * 0.7071));
-    aspect-ratio: 210 / 297;
+    width: 100%;
+    aspect-ratio: auto;
+    overflow: visible;
     overscroll-behavior: auto;
+    padding: 22px 16px 28px;
+    background: #fffdf6;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42);
+    touch-action: pan-y;
+    scroll-margin-top: 92px;
+  }
+
+  .protocol__bar {
+    scroll-margin-top: 92px;
+  }
+
+  .protocol__slide {
+    --pd: 13px;
+    line-height: 1.4;
+  }
+
+  .protocol__slide--cover.is-active {
+    height: auto;
+    min-height: min(74svh, 620px);
+  }
+
+  .pd__head {
+    width: 60%;
+  }
+
+  .pd__scroll {
+    overflow-x: visible;
+  }
+
+  .pd__table {
+    font-size: calc(var(--pd) * 0.76);
+  }
+
+  .pd__table th,
+  .pd__table td {
+    padding: 0.24em 0.2em;
+  }
+
+  /* Широкие таблицы бланка на узком экране: мельче кегль, переносы по слогам —
+     чтобы восьмиколоночные графы влезли в лист без горизонтальной прокрутки */
+  .pd__table--settings,
+  .pd__table--tech {
+    font-size: calc(var(--pd) * 0.7);
+  }
+
+  .pd__table--tt,
+  .pd__table--iso {
+    font-size: calc(var(--pd) * 0.66);
+  }
+
+  .pd__table th,
+  .pd__table td {
+    hyphens: auto;
+  }
+
+  /* Таблицы с одинаковыми короткими ячейками (фазы, номера, отсчёты ВАХ) —
+     равные колонки, иначе авто-раскладка сжимает «Фаза» до «Фа/за» */
+  .pd__table--tt,
+  .pd__table--iso,
+  .pd__table--vax {
+    table-layout: fixed;
   }
 
   .protocol__stage {
@@ -4634,7 +4704,8 @@ h3 {
 
   .pd__table th,
   .pd__table td {
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .protocol__slide--cover.is-active {
